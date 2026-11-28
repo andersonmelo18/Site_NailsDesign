@@ -1,22 +1,27 @@
 # Nails Academy API
 
 REST backend for the Nails Academy site. Express + TypeScript (run with `tsx`) + better-sqlite3.
-Database file: `server/data/nails.db` (gitignored; created automatically).
+Database file: `server/data/nails.db` (gitignored; created and populated automatically on first startup).
+Tests override `NAILS_DB_PATH=:memory:` and use an isolated database.
 
 ## Run
 
 ```sh
 npm install
-npm run db:seed      # seed from src/data/catalog.ts (+ pages, read-only)
+npm start           # frontend and API together
+npm run db:seed      # optional: populate empty catalog tables; preserves existing records
 npm run server       # start on http://localhost:3001 (PORT env to override)
 npm run server:dev   # same, with auto-reload
 ```
 
 Env (see `.env.example`):
 
+The API reads process environment variables. A `.env` file is not loaded automatically.
+In PowerShell, set `$env:ADMIN_TOKEN = 'your-token'` before running the server.
+
 | var           | default        | purpose                    |
 | ------------- | -------------- | -------------------------- |
-| `ADMIN_TOKEN` | `nails-admin`  | Bearer token for `/api/admin/*` |
+| `ADMIN_TOKEN` | defined in `server/auth.ts` | Bearer token for `/api/admin/*`; set explicitly for your environment |
 | `PORT`        | `3001`         | listen port                |
 
 The Vite dev server proxies `/api` → `http://localhost:3001` (see `vite.config.ts`), so the

@@ -33,9 +33,19 @@ interface OpenMeteoResponse {
   }
 }
 
-// A Open-Meteo representa a condição do tempo com códigos numéricos (WMO
-// Weather Codes). Traduzimos os mais comuns para um texto em português;
-// qualquer código fora dessa lista cai no "default" do switch abaixo.
+// O tipo TypeScript não valida JSON recebido: conferimos os campos em runtime.
+function isWeatherResponse(value: unknown): value is OpenMeteoResponse {
+  if (typeof value !== 'object' || value === null || !('current' in value)) return false
+  const current = value.current
+  if (typeof current !== 'object' || current === null) return false
+  const fields = current as Record<string, unknown>
+  return ['temperature_2m', 'apparent_temperature', 'weather_code', 'precipitation']
+    .every(key => typeof fields[key] === 'number' && Number.isFinite(fields[key]))
+    && Number.isInteger(fields.weather_code) && Number(fields.weather_code) >= 0
+    && Number(fields.precipitation) >= 0
+}
+
+// Traduz os códigos meteorológicos usados pela API para a interface.
 function descreverCodigoDoTempo(codigo: number): string {
   if (codigo === 0) return 'Céu limpo'
   if ([1, 2, 3].includes(codigo)) return 'Parcialmente nublado'
@@ -55,7 +65,7 @@ function descreverCodigoDoTempo(codigo: number): string {
  *
  * @throws Error com uma mensagem amigável quando a API falha ou está fora do ar.
  */
-export async function getWeather(latitude: number, longitude: number): Promise<WeatherData> {
+export async function getWeather(latitude: number, longitude: number, signal?: AbortSignal): Promise<WeatherData> {
   const params = new URLSearchParams({
     latitude: String(latitude),
     longitude: String(longitude),
@@ -65,7 +75,10 @@ export async function getWeather(latitude: number, longitude: number): Promise<W
 
   let response: Response
   try {
-    response = await fetch(`https://api.open-meteo.com/v1/forecast?${params.toString()}`)
+    const timeout = AbortSignal.timeout(10_000)
+    response = await fetch(`https://api.open-meteo.com/v1/forecast?${params.toString()}`, {
+      signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+    })
   } catch {
     // Erro de rede (sem internet, DNS falhou, etc.) — tratamos aqui para que
     // quem chamar a função sempre receba um erro com mensagem legível.
@@ -77,9 +90,14 @@ export async function getWeather(latitude: number, longitude: number): Promise<W
     throw new Error(`O serviço de previsão do tempo respondeu com erro (status ${response.status}).`)
   }
 
-  const dados = (await response.json()) as OpenMeteoResponse
+  let dados: unknown
+  try {
+    dados = await response.json()
+  } catch {
+    throw new Error('O serviço de previsão do tempo não retornou dados válidos.')
+  }
 
-  if (!dados?.current) {
+  if (!isWeatherResponse(dados)) {
     // A resposta veio "ok", mas sem os dados que esperávamos: tratamos como
     // "dados inexistentes", um dos cenários pedidos na avaliação.
     throw new Error('O serviço de previsão do tempo não retornou dados válidos.')

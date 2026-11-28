@@ -4,11 +4,11 @@ import { fileURLToPath } from 'node:url'
 import Database from 'better-sqlite3'
 
 const dataDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'data')
-mkdirSync(dataDir, { recursive: true })
-
-export const dbPath = path.join(dataDir, 'nails.db')
+export const dbPath = process.env.NAILS_DB_PATH || path.join(dataDir, 'nails.db')
+if (dbPath !== ':memory:') mkdirSync(path.dirname(dbPath), { recursive: true })
 
 export const db = new Database(dbPath)
+export const isNewDatabase = !db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'services'").get()
 
 db.pragma('journal_mode = WAL')
 

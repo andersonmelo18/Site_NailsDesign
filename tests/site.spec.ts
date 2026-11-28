@@ -1,5 +1,11 @@
 import { test, expect } from '@playwright/test'
 
+test.beforeEach(async ({ page }) => {
+  await page.route('https://api.open-meteo.com/**', route => route.fulfill({ json: {
+    current: { temperature_2m: 28, apparent_temperature: 30, weather_code: 0, precipitation: 0 },
+  } }))
+})
+
 const routes = [
   ['/', 'Suas mãos merecem um acabamento impecável'],
   ['/sobre', 'Cuidado que começa antes do esmalte'],
@@ -82,7 +88,7 @@ test('mapa é recriado ao voltar à localização sem erros', async ({ page }) =
   await page.route('https://*.tile.openstreetmap.org/**', route => route.abort())
   await page.goto('/localizacao')
   await expect(page.locator('.leaflet-container')).toBeVisible()
-  await expect(page.getByRole('status')).toContainText('O mapa está indisponível')
+  await expect(page.getByRole('status').filter({ hasText: 'O mapa está indisponível' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Traçar rota' })).toHaveAttribute('href', /destination=-6\.975/)
   await page.locator('footer').getByRole('link', { name: 'Sobre', exact: true }).click()
   await page.locator('footer').getByRole('link', { name: 'Localização', exact: true }).click()
