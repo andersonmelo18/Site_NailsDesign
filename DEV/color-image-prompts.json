@@ -1,0 +1,22 @@
+[
+  {
+    "asset": "public/images/nailcolor_nude.png",
+    "tool": "built-in image_gen",
+    "prompt": "Use case: photorealistic-natural. Asset type: nail salon website color detail modal. Create a realistic close-up beauty photograph of one adult hand with four clearly visible neatly manicured almond-shaped nails, painted uniformly in warm ceramic nude beige polish, matching #E4C9A6, smooth glossy finish. Natural skin texture and correct finger anatomy, relaxed curled fingers showing the nail surfaces, all nail tips completely inside the frame. Soft diffused salon lighting, neutral cream blurred background, realistic professional manicure photography, landscape 4:3 composition, nails centered with generous safe margins for a website crop. No text, logos, watermarks, bottles, rings or decorations. The image should clearly demonstrate the specified polish color on actual fingernails, not a color swatch."
+  },
+  {
+    "asset": "public/images/nailcolor_dourado.png",
+    "tool": "built-in image_gen",
+    "prompt": "Use case: photorealistic-natural. Asset type: nail salon website color detail modal. Create a realistic close-up beauty photograph of one adult hand with four clearly visible neatly manicured almond-shaped nails, painted uniformly in muted warm gold polish matching #C79A4E, fine satin matte metallic finish, not chunky glitter. Natural skin texture and correct finger anatomy, relaxed curled fingers showing the nail surfaces, all nail tips completely inside the frame. Soft diffused salon lighting, neutral cream blurred background, realistic professional manicure photography, landscape 4:3 composition, nails centered with generous safe margins for a website crop. No text, logos, watermarks, bottles, rings or decorations. The image should clearly demonstrate the specified polish color on actual fingernails, not a color swatch."
+  },
+  {
+    "asset": "public/images/nailcolor_marfim.png",
+    "tool": "built-in image_gen",
+    "prompt": "Use case: photorealistic-natural. Asset type: nail salon website color detail modal. Create a realistic close-up beauty photograph of one adult hand with four clearly visible neatly manicured almond-shaped nails, painted uniformly in warm ivory pearl polish matching #F3E7D6, delicate pearlescent sheen, not transparent. Natural skin texture and correct finger anatomy, relaxed curled fingers showing the nail surfaces, all nail tips completely inside the frame. Soft diffused salon lighting, neutral cream blurred background, realistic professional manicure photography, landscape 4:3 composition, nails centered with generous safe margins for a website crop. No text, logos, watermarks, bottles, rings or decorations. The image should clearly demonstrate the specified polish color on actual fingernails, not a color swatch."
+  },
+  {
+    "asset": "public/images/nailcolor_borgonha.png",
+    "tool": "built-in image_gen",
+    "prompt": "Use case: photorealistic-natural. Asset type: nail salon website color detail modal. Create a realistic close-up beauty photograph of one adult hand with four clearly visible neatly manicured almond-shaped nails, painted uniformly in deep burgundy red polish matching #A14A5E, subtle metallic shimmer, not purple. Natural skin texture and correct finger anatomy, relaxed curled fingers showing the nail surfaces, all nail tips completely inside the frame. Soft diffused salon lighting, neutral cream blurred background, realistic professional manicure photography, landscape 4:3 composition, nails centered with generous safe margins for a website crop. No text, logos, watermarks, bottles, rings or decorations. The image should clearly demonstrate the specified polish color on actual fingernails, not a color swatch."
+  }
+]

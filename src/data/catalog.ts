@@ -22,24 +22,28 @@ export const colors: NailOption[] = [
     "name": "Nude Cerâmica",
     "description": "Clássico atemporal, combina com qualquer produção e disfarça o crescimento entre as manutenções.",
     "kind": "cor",
+    "image": "nailcolor_nude.png",
     "gradient": "linear-gradient(160deg,#E4C9A6,#C79A4E)"
   },
   {
     "name": "Dourado Fosco",
     "description": "Um brilho contido, ótimo pra ocasiões especiais sem parecer exagerado no dia a dia.",
     "kind": "cor",
+    "image": "nailcolor_dourado.png",
     "gradient": "linear-gradient(160deg,#C79A4E,#8A6428)"
   },
   {
     "name": "Marfim Perolado",
     "description": "Leve e delicado, com um leve efeito perolado que aparece sob luz natural.",
     "kind": "cor",
+    "image": "nailcolor_marfim.png",
     "gradient": "linear-gradient(160deg,#F3E7D6,#E4C9A6)"
   },
   {
     "name": "Borgonha Metálico",
     "description": "Vinho com um toque metalizado — pedido certo pra quem gosta de um destaque a mais.",
     "kind": "cor",
+    "image": "nailcolor_borgonha.png",
     "gradient": "linear-gradient(160deg,#A14A5E,#6E2135)"
   },
   {

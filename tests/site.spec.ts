@@ -58,11 +58,15 @@ test('menu, histórico, links antigos e página inexistente', async ({ page, isM
   await expect(page).toHaveURL('/')
 })
 
-test('galerias abrem imagens e amostras, WhatsApp correto e foco restaurado', async ({ page }) => {
-  for (const [route, name, cta, hasImage] of [
-    ['/cores', 'Vinho Profundo', 'Quero esse tom', true],
-    ['/cores', 'Nude Cerâmica', 'Quero esse tom', false],
-    ['/estilos', 'Bailarina', 'Quero esse formato', true],
+test('galerias abrem fotos de todos os tons, WhatsApp correto e foco restaurado', async ({ page }) => {
+  for (const [route, name, cta] of [
+    ['/cores', 'Vinho Profundo', 'Quero esse tom'],
+    ['/cores', 'Nude Cerâmica', 'Quero esse tom'],
+    ['/cores', 'Dourado Fosco', 'Quero esse tom'],
+    ['/cores', 'Marfim Perolado', 'Quero esse tom'],
+    ['/cores', 'Borgonha Metálico', 'Quero esse tom'],
+    ['/cores', 'Café Escuro', 'Quero esse tom'],
+    ['/estilos', 'Bailarina', 'Quero esse formato'],
   ] as const) {
     await page.goto(route)
     const card = page.getByRole('button', { name: new RegExp(name) })
@@ -73,8 +77,8 @@ test('galerias abrem imagens e amostras, WhatsApp correto e foco restaurado', as
     const href = await dialog.getByRole('link', { name: cta }).getAttribute('href')
     expect(href).toContain('https://wa.me/5583991236614?text=')
     expect(decodeURIComponent(href!)).toContain(name)
-    if (hasImage) await expect.poll(() => dialog.locator('img').evaluate(element => (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
-    else await expect(dialog.getByText('Amostra de cor')).toBeVisible()
+    await expect.poll(() => dialog.locator('img').evaluate(element => (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+    await expect(dialog.getByText('Amostra de cor')).toHaveCount(0)
     await page.keyboard.press('Escape')
     await expect(dialog).toHaveCount(0)
     await expect(card).toBeFocused()

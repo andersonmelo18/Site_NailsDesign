@@ -1,4 +1,5 @@
 import type { NailOption } from '../data/catalog'
+import { colors as catalogColors } from '../data/catalog'
 import { fetchColors, fetchStyles } from './client'
 import type { Color, Style } from './types'
 
@@ -13,7 +14,10 @@ function normalizeName(name: string): string {
     .toLowerCase()
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
+    .trim()
 }
+
+const catalogColorImages = new Map(catalogColors.map(color => [normalizeName(color.name), color.image]))
 
 function shadeHex(hex: string, ratio: number): string {
   const value = hex.replace('#', '')
@@ -33,7 +37,8 @@ export function toColorOptions(colors: Color[]): NailOption[] {
     name: color.name,
     description: color.description,
     kind: 'cor',
-    image: color.image ?? undefined,
+    // Bancos antigos podem não ter foto; preserva imagens cadastradas no painel.
+    image: color.image?.trim() || catalogColorImages.get(normalizeName(color.name)),
     gradient: `linear-gradient(160deg, ${color.hex}, ${shadeHex(color.hex, -0.32)})`,
   }))
 }
