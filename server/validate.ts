@@ -1,4 +1,4 @@
-export interface BookingInput {
+interface BookingInput {
   name: string
   phone: string
   service: string
@@ -39,23 +39,23 @@ export interface TestimonialInput {
   rating: number
 }
 
-export function isNonEmptyString(value: unknown): value is string {
+function isNonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0
 }
 
-export function isDate(value: unknown): value is string {
+function isDate(value: unknown): value is string {
   return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
 }
 
-export function isTime(value: unknown): value is string {
+function isTime(value: unknown): value is string {
   return typeof value === 'string' && /^([01]\d|2[0-3]):[0-5]\d$/.test(value)
 }
 
-export function isHexColor(value: unknown): value is string {
+function isHexColor(value: unknown): value is string {
   return typeof value === 'string' && /^#[0-9a-fA-F]{6}$/.test(value)
 }
 
-export function isImage(value: unknown): value is string | null {
+function isImage(value: unknown): value is string | null {
   return value === null || isNonEmptyString(value)
 }
 
@@ -115,7 +115,12 @@ export function parseService(body: unknown): ServiceInput | null {
 export function parseColor(body: unknown): ColorInput | null {
   if (typeof body !== 'object' || body === null || Array.isArray(body)) return null
   const c = body as Record<string, unknown>
-  if (!isNonEmptyString(c.name) || !isHexColor(c.hex) || !isNonEmptyString(c.description) || !isImage(c.image)) {
+  if (
+    !isNonEmptyString(c.name) ||
+    !isHexColor(c.hex) ||
+    !isNonEmptyString(c.description) ||
+    !isImage(c.image)
+  ) {
     return null
   }
   return { name: c.name, hex: c.hex, description: c.description, image: c.image }

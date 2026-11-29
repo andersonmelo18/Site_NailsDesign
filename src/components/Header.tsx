@@ -29,21 +29,53 @@ export default function Header() {
     }
   }, [open])
 
-  return <header className="site-header" ref={header}>
-    <div className="nav-wrap">
-      <Link to="/" className="logo" aria-label="Nails Academy — página inicial">{site.name}</Link>
-      <nav className="desktop-nav" aria-label="Navegação principal">
-        <ul className="nav-links">{site.pages.filter(page => page.path !== '/agendamento').map(page =>
-          <li key={page.path}><NavLink to={page.path} end>{page.label}</NavLink></li>
-        )}</ul>
+  return (
+    <header className="site-header" ref={header}>
+      <div className="nav-wrap">
+        <Link to="/" className="logo" aria-label="Nails Academy — página inicial">
+          {site.name}
+        </Link>
+        <nav className="desktop-nav" aria-label="Navegação principal">
+          <ul className="nav-links">
+            {site.pages
+              .filter((page) => page.path !== '/agendamento')
+              .map((page) => (
+                <li key={page.path}>
+                  <NavLink to={page.path} end>
+                    {page.label}
+                  </NavLink>
+                </li>
+              ))}
+          </ul>
+        </nav>
+        <NavLink className="nav-cta" to="/agendamento">
+          Agendar horário
+        </NavLink>
+        <button
+          ref={toggle}
+          className={`menu-toggle${open ? ' open' : ''}`}
+          type="button"
+          aria-label={open ? 'Fechar menu' : 'Abrir menu'}
+          aria-expanded={open}
+          aria-controls="mobilePanel"
+          onClick={() => setOpen(!open)}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
+      </div>
+      <nav
+        className={`mobile-panel${open ? ' open' : ''}`}
+        id="mobilePanel"
+        aria-label="Navegação móvel"
+      >
+        {site.pages.map((page) => (
+          <NavLink key={page.path} to={page.path} end onClick={() => setOpen(false)}>
+            {page.label}
+          </NavLink>
+        ))}
       </nav>
-      <NavLink className="nav-cta" to="/agendamento">Agendar horário</NavLink>
-      <button ref={toggle} className={`menu-toggle${open ? ' open' : ''}`} type="button" aria-label={open ? 'Fechar menu' : 'Abrir menu'} aria-expanded={open} aria-controls="mobilePanel" onClick={() => setOpen(!open)}>
-        <span /><span /><span />
-      </button>
-    </div>
-    <nav className={`mobile-panel${open ? ' open' : ''}`} id="mobilePanel" aria-label="Navegação móvel">
-      {site.pages.map(page => <NavLink key={page.path} to={page.path} end onClick={() => setOpen(false)}>{page.label}</NavLink>)}
-    </nav>
-  </header>
+    </header>
+  )
 }

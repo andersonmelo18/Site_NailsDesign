@@ -1,105 +1,98 @@
-﻿# Nails Academy — React + TypeScript
+# Nails Academy
 
-Migração do site multipágina original para o projeto Vite, React e TypeScript. O conteúdo, as imagens, a paleta e as oito páginas foram preservados. A navegação agora usa React Router, com carregamento separado das páginas.
+O Nails Academy é uma aplicação web para apresentar um studio de unhas e facilitar o contato com suas clientes. Pelo site, é possível consultar serviços e valores, conhecer cores e formatos de unhas, ler depoimentos e encontrar o endereço e os horários de atendimento. O agendamento é combinado diretamente pelo WhatsApp.
+
+O projeto foi desenvolvido para a disciplina de **Tecnologia para FrontEnd Avançado**, utilizando React, TypeScript e Vite. A proposta é aplicar os conteúdos da disciplina em uma aplicação funcional, com navegação entre páginas, componentes reutilizáveis e uma interface adaptada para computadores e celulares.
+
+## Integrantes do grupo
+
+- Anderson Melo
+- Vitor Rodrigo
+- Eduardo Cabral
+- Paulo Cesar
+- Abraão Eber
+
+## Finalidades do projeto
+
+- Reunir as informações do studio em um lugar de fácil acesso.
+- Ajudar as clientes a escolher serviços, cores e formatos antes do atendimento.
+- Facilitar o contato pelo WhatsApp e a localização do estabelecimento.
+- Exibir as condições atuais do tempo para auxiliar no planejamento da visita.
+- Praticar componentização, props, hooks, rotas, consumo de APIs e tratamento de carregamento e erros.
+
+Além das páginas públicas, a aplicação possui um painel para administrar o catálogo. Os dados são fornecidos por uma API própria, construída com Express e SQLite. A integração com a Open-Meteo fornece as informações de clima, e os componentes do MUI são utilizados nos modais e cartões de previsão do tempo.
 
 ## Executar
 
+Ambiente usado no desenvolvimento: Node.js 24 e Google Chrome.
+
 ```sh
 npm install
-npm run dev
+npm start
 ```
 
-Abra o endereço informado pelo Vite no terminal (normalmente `http://localhost:5173`). `npm run dev` e `npm start` iniciam **o site e a API juntos**. O backend utiliza a porta 3001 e cria o banco SQLite com o catálogo inicial na primeira execução. Ao editar componentes, o Vite atualiza a página automaticamente. Use Ctrl+C para encerrar.
+O comando inicia o frontend e a API. Abra o endereço informado no terminal, normalmente `http://localhost:5173`. A API usa a porta 3001. Na primeira execução, o banco SQLite é criado com o catálogo inicial. Encerre com Ctrl+C.
 
-Para executar separadamente, use `npm run server:dev` em um terminal e `npm run dev:frontend` em outro. `npm run db:seed` preenche apenas tabelas de catálogo vazias e preserva os registros existentes, contatos e agendamentos.
+Para executar separadamente: `npm run server:dev` e `npm run dev:frontend`, em terminais diferentes.
 
-```sh
-npm run build    # verifica TypeScript do frontend/backend e gera dist/
-npm run preview  # confere a versão compilada
-npm run lint     # verifica o código
-npm test         # testa desktop e celular no Chrome
-```
+## Comandos
 
-Os testes usam o Google Chrome instalado no computador, em modo headless. A configuração fica em `playwright.config.ts`. Não é necessário instalar outro navegador neste computador.
+| Comando                | Função                                                                |
+| ---------------------- | --------------------------------------------------------------------- |
+| `npm run dev`          | Inicia frontend e API, como `npm start`                               |
+| `npm run build`        | Verifica TypeScript e gera `dist/`                                    |
+| `npm run preview`      | Serve o frontend compilado; a API precisa estar em execução           |
+| `npm run lint`         | Verifica regras de código                                             |
+| `npm run format`       | Formata os arquivos com Prettier                                      |
+| `npm run format:check` | Confere a formatação                                                  |
+| `npm test`             | Executa os testes no Chrome em desktop e celular emulado              |
+| `npm run db:seed`      | Preenche tabelas de catálogo vazias, preservando registros existentes |
 
-Os testes iniciam uma API real com SQLite em memória, sem alterar `server/data/nails.db`. A API externa de clima é simulada nos testes para reproduzir sucesso, carregamento, falha de rede, erro HTTP e dados inválidos. Ao usar o site normalmente, a consulta é feita diretamente à Open-Meteo e precisa de internet.
+## Páginas
 
-## Clima e API externa
+| Rota           | Arquivo em `src/pages` |
+| -------------- | ---------------------- |
+| `/`            | `Inicio.tsx`           |
+| `/sobre`       | `Sobre.tsx`            |
+| `/servicos`    | `Servicos.tsx`         |
+| `/cores`       | `Cores.tsx`            |
+| `/estilos`     | `Estilos.tsx`          |
+| `/depoimentos` | `Depoimentos.tsx`      |
+| `/localizacao` | `Localizacao.tsx`      |
+| `/agendamento` | `Agendamento.tsx`      |
 
-`WeatherCard` recebe `titulo`, `latitude` e `longitude` nas páginas de Agendamento e Localização. O hook `useWeather` usa `useState` para armazenar o resultado e `useEffect` para consultar o serviço ao montar ou mudar as coordenadas. Ao desmontar, cancela a requisição. O serviço `services/weather.ts` valida os quatro campos numéricos da resposta, trata erros HTTP/JSON e limita a espera a 10 segundos. O cartão mostra condições atuais, sensação térmica e precipitação; não representa a previsão para um agendamento futuro.
+Endereços desconhecidos mostram `PaginaNaoEncontrada.tsx`. Links antigos com `.html` redirecionam para as páginas atuais.
 
-## Páginas e rotas
-
-| Rota | Componente |
-| --- | --- |
-| `/` | `HomePage.tsx` |
-| `/sobre` | `AboutPage.tsx` |
-| `/servicos` | `ServicesPage.tsx` |
-| `/cores` | `ColorsPage.tsx` |
-| `/estilos` | `StylesPage.tsx` |
-| `/depoimentos` | `TestimonialsPage.tsx` |
-| `/localizacao` | `LocationPage.tsx` |
-| `/agendamento` | `BookingPage.tsx` |
-
-As rotas antigas, como `/servicos.html` e `/index.html`, redirecionam para as novas. Endereços desconhecidos mostram uma página 404 com acesso ao início.
+O painel começa em `/admin/login` e permite editar o catálogo e consultar os registros de contatos e agendamentos. Essas duas listas recebem dados da API; o site público atualmente direciona o atendimento para o WhatsApp.
 
 ## Estrutura
 
-```text
-src/
-  App.tsx                   Rotas e carregamento das páginas
-  main.tsx                  Entrada React e BrowserRouter
-  index.css                 Estilos globais
-  components/
-    Layout.tsx              Estrutura comum, metadados, breadcrumbs e foco
-    Header.tsx              Menu responsivo e página ativa
-    Footer.tsx              Navegação e contato
-    WhatsAppButton.tsx       Botão flutuante
-    SectionHeading.tsx       Título das páginas
-    NailGallery.tsx          Cards e carrossel
-    NailModal.tsx            Detalhes, fotos e mensagem de WhatsApp
-    StudioMap.tsx            Mapa Leaflet com limpeza ao trocar de rota
-    WeatherCard.tsx          Clima com MUI, loading e mensagens de erro
-  hooks/                    Hooks de carregamento de dados e clima
-  services/                 Consulta e validação da API externa de clima
-  api/                      Cliente HTTP, tipos e adaptação do catálogo
-  data/
-    site.ts                 Contato, endereço, horários, coordenadas e metadados
-    catalog.ts              Cores e formatos tipados
-  pages/                    Um componente para cada página
-  styles/
-    base.css                Paleta, fontes e acessibilidade
-    layout.css              Menu e rodapé
-    components.css          Botões e elementos compartilhados
-    pages/                  Estilos específicos por página
-public/
-  images/                   Todas as imagens do projeto original
-  favicon.svg               Ícone do Nails Academy
-  _redirects                Fallback SPA para hospedagens compatíveis
-tests/
-  site.spec.ts              Testes de navegação, responsividade, modais e mapa
-  weather.spec.ts           Clima nas duas páginas e respostas inválidas
-  api.spec.ts               API real, autenticação, CRUD e integração com a tela
-server/                     API Express, SQLite e catálogo inicial
-```
+- `src/pages`: páginas públicas.
+- `src/components`: componentes compartilhados.
+- `src/hooks`: carregamento de dados e clima.
+- `src/services/weather.ts`: consulta e validação da Open-Meteo.
+- `src/api`: cliente HTTP, tipos e adaptação dos dados.
+- `src/admin`: páginas e formulários do painel.
+- `src/data`: informações do studio e catálogo inicial/de reserva.
+- `src/styles`: estilos compartilhados e por página.
+- `server`: API Express e banco SQLite.
+- `tests`: testes de navegação, clima e integração.
+- `public/images`: imagens do site. As quatro imagens de tons adicionadas por geração de imagens estão documentadas em `DEV/color-image-prompts.json`.
 
-## Manutenção
+## Dados e manutenção
 
-- **WhatsApp, endereço, horários e coordenadas:** `src/data/site.ts`.
-- **Catálogo inicial e conteúdo de reserva:** `src/data/catalog.ts`. Sem foto, o modal mostra a amostra de cor.
-- **Catálogo em uso, serviços e preços:** banco SQLite, editável no painel `/admin/content`.
-- **Textos das páginas:** os componentes correspondentes em `src/pages/`.
-- **Paleta e fontes:** `src/styles/base.css`; fontes externas no `index.html`.
-- **Nova página:** crie o componente, adicione a rota em `App.tsx` e os metadados em `site.ts`.
+Endereço, WhatsApp, horários e coordenadas ficam em `src/data/site.ts`. O catálogo inicial fica em `src/data/catalog.ts`; após a criação do banco, o catálogo em uso é editado pelo painel. O banco local fica em `server/data/nails.db` e não é enviado ao Git.
 
-O menu, rodapé e contatos são compartilhados. Os modais fecham com Escape, mantêm o foco dentro do diálogo e devolvem o foco ao card ao fechar. O mapa usa Leaflet instalado pelo npm; as imagens do mapa e as fontes externas precisam de internet. A página mantém endereço, horários e o link para traçar rota quando as imagens do mapa não carregam.
+`WeatherCard` é usado em Agendamento e Localização. O hook `useWeather` consulta a Open-Meteo, controla carregamento e erro e cancela a requisição ao sair da página. O serviço valida os campos numéricos e limita a espera a 10 segundos. O cartão mostra o clima atual, não a previsão para um agendamento futuro.
 
-## Publicar
+O clima, as fontes e as imagens do mapa precisam de internet. Se a API do catálogo falhar, as páginas mostram uma mensagem e utilizam os dados locais de reserva.
 
-Execute `npm run build` e publique **a pasta `dist/`**. A hospedagem precisa encaminhar rotas como `/servicos` para `/index.html`, pois a aplicação usa BrowserRouter. O arquivo `public/_redirects` fornece essa regra para provedores compatíveis, como Netlify. Em outros servidores, configure o fallback SPA equivalente.
+Os testes usam uma API real com SQLite em memória, sem alterar o banco local. As respostas de clima são simuladas para testar sucesso, falhas de rede, erro HTTP e dados inválidos.
 
-A API Express também precisa estar hospedada e acessível em `/api`: publicar apenas `dist/` não publica o backend. Configure um proxy para a API no mesmo domínio. `npm run preview` serve apenas o frontend compilado; mantenha a API em execução para verificar o catálogo.
+## Publicação
 
-Para hospedar em uma subpasta, configure `base: '/nome-da-subpasta/'` no `vite.config.ts` antes de compilar. O roteador e as imagens usam essa base.
+Execute `npm run build`. Publique `dist/` e hospede a API com armazenamento persistente para o SQLite. Configure `/api` para encaminhar as requisições ao backend e as demais rotas do site para `index.html`.
 
-Este projeto é o frontend do studio; o agendamento continua sendo combinado pelo WhatsApp. Os dados e a indicação de demonstração foram mantidos do site original.
+`public/_redirects` contém o fallback para hospedagens compatíveis. Para hospedar em uma subpasta, configure `base` no Vite.
+
+Configure `ADMIN_TOKEN` no ambiente do servidor antes de publicar. As variáveis são lidas do processo; `.env` não é carregado automaticamente. Mais detalhes em [server/README.md](server/README.md).

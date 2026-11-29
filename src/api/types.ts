@@ -2,11 +2,6 @@ export type BookingStatus = 'pending' | 'confirmed' | 'cancelled' | 'completed'
 
 export type ContentKind = 'services' | 'colors' | 'styles' | 'testimonials'
 
-export interface Health {
-  ok: boolean
-  version: string
-}
-
 export interface Service {
   id: number
   name: string
@@ -49,37 +44,11 @@ export interface Booking {
   createdAt: string
 }
 
-export interface BookingInput {
-  name: string
-  phone: string
-  service: string
-  date: string
-  time: string
-  notes?: string
-}
-
-export interface BookingReceipt {
-  id: number
-  status: BookingStatus
-  createdAt: string
-}
-
 export interface Contact {
   id: number
   name: string
   phone: string
   message: string
-  createdAt: string
-}
-
-export interface ContactInput {
-  name: string
-  phone: string
-  message: string
-}
-
-export interface ContactReceipt {
-  id: number
   createdAt: string
 }
 

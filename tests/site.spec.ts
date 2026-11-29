@@ -1,9 +1,18 @@
 import { test, expect } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
-  await page.route('https://api.open-meteo.com/**', route => route.fulfill({ json: {
-    current: { temperature_2m: 28, apparent_temperature: 30, weather_code: 0, precipitation: 0 },
-  } }))
+  await page.route('https://api.open-meteo.com/**', (route) =>
+    route.fulfill({
+      json: {
+        current: {
+          temperature_2m: 28,
+          apparent_temperature: 30,
+          weather_code: 0,
+          precipitation: 0,
+        },
+      },
+    }),
+  )
 })
 
 const routes = [
@@ -19,7 +28,7 @@ const routes = [
 
 test('todas as rotas abrem diretamente e se adaptam à tela', async ({ page }, testInfo) => {
   const errors: string[] = []
-  page.on('pageerror', error => errors.push(error.message))
+  page.on('pageerror', (error) => errors.push(error.message))
   for (const [route, heading] of routes) {
     await page.goto(route)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading)
@@ -27,9 +36,15 @@ test('todas as rotas abrem diretamente e se adaptam à tela', async ({ page }, t
     expect(await page.locator('meta[name="description"]').getAttribute('content')).toBeTruthy()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
     for (const image of await page.locator('img[src*="/images/"]').all()) {
-      await expect.poll(() => image.evaluate(element => (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+      await expect
+        .poll(() => image.evaluate((element) => (element as HTMLImageElement).naturalWidth))
+        .toBeGreaterThan(0)
     }
-    if (['/', '/cores', '/agendamento'].includes(route)) await page.screenshot({ path: testInfo.outputPath(`${route.slice(1) || 'inicio'}.png`), fullPage: true })
+    if (['/', '/cores', '/agendamento'].includes(route))
+      await page.screenshot({
+        path: testInfo.outputPath(`${route.slice(1) || 'inicio'}.png`),
+        fullPage: true,
+      })
   }
   expect(errors).toEqual([])
 })
@@ -43,11 +58,18 @@ test('menu, histórico, links antigos e página inexistente', async ({ page, isM
     await expect(page.getByRole('button', { name: 'Abrir menu' })).toBeFocused()
     await page.getByRole('button', { name: 'Abrir menu' }).click()
   }
-  const navigation = page.getByRole('navigation', { name: isMobile ? 'Navegação móvel' : 'Navegação principal', exact: true })
+  const navigation = page.getByRole('navigation', {
+    name: isMobile ? 'Navegação móvel' : 'Navegação principal',
+    exact: true,
+  })
   await navigation.getByRole('link', { name: 'Serviços', exact: true }).click()
   await expect(page).toHaveURL('/servicos')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('O que fazemos por aqui')
-  if (isMobile) await expect(page.getByRole('button', { name: 'Abrir menu' })).toHaveAttribute('aria-expanded', 'false')
+  if (isMobile)
+    await expect(page.getByRole('button', { name: 'Abrir menu' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
   await page.goBack()
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Suas mãos')
   await page.goto('/servicos.html')
@@ -58,7 +80,9 @@ test('menu, histórico, links antigos e página inexistente', async ({ page, isM
   await expect(page).toHaveURL('/')
 })
 
-test('galerias abrem fotos de todos os tons, WhatsApp correto e foco restaurado', async ({ page }) => {
+test('galerias abrem fotos de todos os tons, WhatsApp correto e foco restaurado', async ({
+  page,
+}) => {
   for (const [route, name, cta] of [
     ['/cores', 'Vinho Profundo', 'Quero esse tom'],
     ['/cores', 'Nude Cerâmica', 'Quero esse tom'],
@@ -77,23 +101,32 @@ test('galerias abrem fotos de todos os tons, WhatsApp correto e foco restaurado'
     const href = await dialog.getByRole('link', { name: cta }).getAttribute('href')
     expect(href).toContain('https://wa.me/5583991236614?text=')
     expect(decodeURIComponent(href!)).toContain(name)
-    await expect.poll(() => dialog.locator('img').evaluate(element => (element as HTMLImageElement).naturalWidth)).toBeGreaterThan(0)
+    await expect
+      .poll(() =>
+        dialog.locator('img').evaluate((element) => (element as HTMLImageElement).naturalWidth),
+      )
+      .toBeGreaterThan(0)
     await expect(dialog.getByText('Amostra de cor')).toHaveCount(0)
     await page.keyboard.press('Escape')
     await expect(dialog).toHaveCount(0)
     await expect(card).toBeFocused()
-    await expect(page.locator('body')).not.toHaveClass(/modal-open/)
+    await expect(page.locator('body')).not.toHaveCSS('overflow', 'hidden')
   }
 })
 
 test('mapa é recriado ao voltar à localização sem erros', async ({ page }) => {
   const errors: string[] = []
-  page.on('pageerror', error => errors.push(error.message))
-  await page.route('https://*.tile.openstreetmap.org/**', route => route.abort())
+  page.on('pageerror', (error) => errors.push(error.message))
+  await page.route('https://*.tile.openstreetmap.org/**', (route) => route.abort())
   await page.goto('/localizacao')
   await expect(page.locator('.leaflet-container')).toBeVisible()
-  await expect(page.getByRole('status').filter({ hasText: 'O mapa está indisponível' })).toBeVisible()
-  await expect(page.getByRole('link', { name: 'Traçar rota' })).toHaveAttribute('href', /destination=-6\.975/)
+  await expect(
+    page.getByRole('status').filter({ hasText: 'O mapa está indisponível' }),
+  ).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Traçar rota' })).toHaveAttribute(
+    'href',
+    /destination=-6\.975/,
+  )
   await page.locator('footer').getByRole('link', { name: 'Sobre', exact: true }).click()
   await page.locator('footer').getByRole('link', { name: 'Localização', exact: true }).click()
   await expect(page.locator('.leaflet-container')).toBeVisible()

@@ -21,17 +21,37 @@ export default function AdminLayout() {
     navigate('/admin/login', { replace: true })
   }
 
-  return <div className="admin-shell">
-    <header className="admin-topbar">
-      <Link to="/">Nails Academy</Link>
-      <span className="admin-topbar-label">Painel</span>
-      <button className="btn-secondary" type="button" onClick={logout}>Sair</button>
-    </header>
-    <div className="admin-body">
-      <nav className="admin-nav" aria-label="Navegação do painel">
-        <ul>{adminLinks.map(link => <li key={link.to}><NavLink to={link.to}>{link.label}</NavLink></li>)}</ul>
-      </nav>
-      <main className="admin-main"><Suspense fallback={<p className="page-loading" role="status">Carregando…</p>}><Outlet /></Suspense></main>
+  return (
+    <div className="admin-shell">
+      <header className="admin-topbar">
+        <Link to="/">Nails Academy</Link>
+        <span className="admin-topbar-label">Painel</span>
+        <button className="btn-secondary" type="button" onClick={logout}>
+          Sair
+        </button>
+      </header>
+      <div className="admin-body">
+        <nav className="admin-nav" aria-label="Navegação do painel">
+          <ul>
+            {adminLinks.map((link) => (
+              <li key={link.to}>
+                <NavLink to={link.to}>{link.label}</NavLink>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <main className="admin-main">
+          <Suspense
+            fallback={
+              <p className="page-loading" role="status">
+                Carregando…
+              </p>
+            }
+          >
+            <Outlet />
+          </Suspense>
+        </main>
+      </div>
     </div>
-  </div>
+  )
 }

@@ -19,7 +19,9 @@ publicApi.get('/health', (_req: Request, res: Response) => {
 })
 
 publicApi.get('/services', (_req: Request, res: Response) => {
-  res.json(db.prepare('SELECT id, name, description, price, duration FROM services ORDER BY id').all())
+  res.json(
+    db.prepare('SELECT id, name, description, price, duration FROM services ORDER BY id').all(),
+  )
 })
 
 publicApi.get('/colors', (_req: Request, res: Response) => {
@@ -78,7 +80,9 @@ const BOOKING_STATUSES = ['pending', 'confirmed', 'cancelled', 'completed'] as c
 adminApi.get('/bookings', (_req: Request, res: Response) => {
   res.json(
     db
-      .prepare('SELECT id, name, phone, service, date, time, notes, status, created_at FROM bookings ORDER BY id DESC')
+      .prepare(
+        'SELECT id, name, phone, service, date, time, notes, status, created_at FROM bookings ORDER BY id DESC',
+      )
       .all()
       .map((row) => {
         const { created_at, ...rest } = row as Record<string, unknown>
@@ -91,7 +95,9 @@ adminApi.patch('/bookings/:id', (req: Request, res: Response) => {
   const id = parseId(String(req.params.id))
   const { status } = (req.body ?? {}) as Record<string, unknown>
   if (id === null || !BOOKING_STATUSES.includes(status as (typeof BOOKING_STATUSES)[number])) {
-    res.status(400).json({ error: 'Invalid payload: status must be pending, confirmed, cancelled or completed' })
+    res
+      .status(400)
+      .json({ error: 'Invalid payload: status must be pending, confirmed, cancelled or completed' })
     return
   }
   const result = db.prepare('UPDATE bookings SET status = ? WHERE id = ?').run(status, id)
@@ -100,7 +106,9 @@ adminApi.patch('/bookings/:id', (req: Request, res: Response) => {
     return
   }
   const row = db
-    .prepare('SELECT id, name, phone, service, date, time, notes, status, created_at FROM bookings WHERE id = ?')
+    .prepare(
+      'SELECT id, name, phone, service, date, time, notes, status, created_at FROM bookings WHERE id = ?',
+    )
     .get(id) as Record<string, unknown>
   const { created_at, ...rest } = row
   res.json({ ...rest, createdAt: created_at })
@@ -124,10 +132,9 @@ function catalogRouter(
   parse: (body: unknown) => Record<string, unknown> | null,
 ): Router {
   const router = Router()
-  const selectColumns = columns.split(', ').map((column) => `${column} AS ${column}`).join(', ')
 
   router.get('/', (_req: Request, res: Response) => {
-    res.json(db.prepare(`SELECT ${selectColumns} FROM ${table} ORDER BY id`).all())
+    res.json(db.prepare(`SELECT ${columns} FROM ${table} ORDER BY id`).all())
   })
 
   router.post('/', (req: Request, res: Response) => {
@@ -138,9 +145,17 @@ function catalogRouter(
     }
     const keys = Object.keys(row)
     const result = db
-      .prepare(`INSERT INTO ${table} (${keys.join(', ')}) VALUES (${keys.map(() => '?').join(', ')})`)
+      .prepare(
+        `INSERT INTO ${table} (${keys.join(', ')}) VALUES (${keys.map(() => '?').join(', ')})`,
+      )
       .run(...keys.map((key) => row[key]))
-    res.status(201).json(db.prepare(`SELECT ${selectColumns} FROM ${table} WHERE id = ?`).get(Number(result.lastInsertRowid)))
+    res
+      .status(201)
+      .json(
+        db
+          .prepare(`SELECT ${columns} FROM ${table} WHERE id = ?`)
+          .get(Number(result.lastInsertRowid)),
+      )
   })
 
   router.patch('/:id', (req: Request, res: Response) => {
@@ -162,7 +177,7 @@ function catalogRouter(
       res.status(404).json({ error: 'Not found' })
       return
     }
-    res.json(db.prepare(`SELECT ${selectColumns} FROM ${table} WHERE id = ?`).get(id))
+    res.json(db.prepare(`SELECT ${columns} FROM ${table} WHERE id = ?`).get(id))
   })
 
   router.delete('/:id', (req: Request, res: Response) => {
@@ -182,22 +197,34 @@ function catalogRouter(
   return router
 }
 
-adminApi.use('/services', catalogRouter('services', 'id, name, description, price, duration', (body) => {
-  const parsed = parseService(body)
-  return parsed ? { ...parsed } : null
-}))
-adminApi.use('/colors', catalogRouter('colors', 'id, name, hex, description, image', (body) => {
-  const parsed = parseColor(body)
-  return parsed ? { ...parsed } : null
-}))
-adminApi.use('/styles', catalogRouter('styles', 'id, name, description, image', (body) => {
-  const parsed = parseStyle(body)
-  return parsed ? { ...parsed } : null
-}))
-adminApi.use('/testimonials', catalogRouter('testimonials', 'id, author, text, rating', (body) => {
-  const parsed = parseTestimonial(body)
-  return parsed ? { ...parsed } : null
-}))
+adminApi.use(
+  '/services',
+  catalogRouter('services', 'id, name, description, price, duration', (body) => {
+    const parsed = parseService(body)
+    return parsed ? { ...parsed } : null
+  }),
+)
+adminApi.use(
+  '/colors',
+  catalogRouter('colors', 'id, name, hex, description, image', (body) => {
+    const parsed = parseColor(body)
+    return parsed ? { ...parsed } : null
+  }),
+)
+adminApi.use(
+  '/styles',
+  catalogRouter('styles', 'id, name, description, image', (body) => {
+    const parsed = parseStyle(body)
+    return parsed ? { ...parsed } : null
+  }),
+)
+adminApi.use(
+  '/testimonials',
+  catalogRouter('testimonials', 'id, author, text, rating', (body) => {
+    const parsed = parseTestimonial(body)
+    return parsed ? { ...parsed } : null
+  }),
+)
 
 export function errorHandler(err: unknown, _req: Request, res: Response, next: NextFunction): void {
   if (res.headersSent) {

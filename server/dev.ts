@@ -26,8 +26,14 @@ async function close() {
   if (closing) return
   closing = true
   await vite.close()
-  await new Promise<void>((resolve, reject) => api.close(error => error ? reject(error) : resolve()))
+  await new Promise<void>((resolve, reject) =>
+    api.close((error) => (error ? reject(error) : resolve())),
+  )
   db.close()
 }
-process.once('SIGINT', () => { void close() })
-process.once('SIGTERM', () => { void close() })
+process.once('SIGINT', () => {
+  void close()
+})
+process.once('SIGTERM', () => {
+  void close()
+})

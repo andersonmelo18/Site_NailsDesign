@@ -14,14 +14,19 @@ export function useWeather(latitude: number, longitude: number): WeatherState {
   useEffect(() => {
     const controller = new AbortController()
     getWeather(latitude, longitude, controller.signal)
-      .then(data => {
+      .then((data) => {
         if (!controller.signal.aborted) setResult({ key, state: { status: 'success', data } })
       })
       .catch((error: unknown) => {
-        if (!controller.signal.aborted) setResult({ key, state: {
-          status: 'error',
-          message: error instanceof Error ? error.message : 'Não foi possível carregar o clima.',
-        } })
+        if (!controller.signal.aborted)
+          setResult({
+            key,
+            state: {
+              status: 'error',
+              message:
+                error instanceof Error ? error.message : 'Não foi possível carregar o clima.',
+            },
+          })
       })
     // Cancela a requisição ao sair da página ou mudar as coordenadas.
     return () => controller.abort()

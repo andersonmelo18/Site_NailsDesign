@@ -17,22 +17,32 @@ function normalizeName(name: string): string {
     .trim()
 }
 
-const catalogColorImages = new Map(catalogColors.map(color => [normalizeName(color.name), color.image]))
+const catalogColorImages = new Map(
+  catalogColors.map((color) => [normalizeName(color.name), color.image]),
+)
 
 function shadeHex(hex: string, ratio: number): string {
   const value = hex.replace('#', '')
-  const full = value.length === 3 ? value.split('').map(char => char + char).join('') : value
+  const full =
+    value.length === 3
+      ? value
+          .split('')
+          .map((char) => char + char)
+          .join('')
+      : value
   if (!/^[0-9a-fA-F]{6}$/.test(full)) return hex
   const channel = (start: number): string => {
     const part = Number.parseInt(full.slice(start, start + 2), 16)
     const next = ratio < 0 ? part * (1 + ratio) : part + (255 - part) * ratio
-    return Math.max(0, Math.min(255, Math.round(next))).toString(16).padStart(2, '0')
+    return Math.max(0, Math.min(255, Math.round(next)))
+      .toString(16)
+      .padStart(2, '0')
   }
   return `#${channel(0)}${channel(2)}${channel(4)}`
 }
 
 export function toColorOptions(colors: Color[]): NailOption[] {
-  return colors.map(color => ({
+  return colors.map((color) => ({
     id: color.id,
     name: color.name,
     description: color.description,
@@ -44,7 +54,7 @@ export function toColorOptions(colors: Color[]): NailOption[] {
 }
 
 export function toStyleOptions(styles: Style[]): NailOption[] {
-  return styles.map(style => ({
+  return styles.map((style) => ({
     id: style.id,
     name: style.name,
     description: style.description,

@@ -8,5 +8,12 @@ export default function ShapeImage({ item }: { item: NailOption }) {
   if (src.length === 0 || failed) {
     return <div className={`shape ${item.shapeClass ?? ''}`} aria-hidden="true" />
   }
-  return <img className={`shape ${item.shapeClass ?? ''}`} src={src} alt={`Unha no formato ${item.name}`} onError={() => setFailed(true)} />
+  return (
+    <img
+      className={`shape ${item.shapeClass ?? ''}`}
+      src={src}
+      alt={`Unha no formato ${item.name}`}
+      onError={() => setFailed(true)}
+    />
+  )
 }

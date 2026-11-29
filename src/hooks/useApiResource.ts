@@ -3,7 +3,7 @@ import { getErrorMessage } from '../api/client'
 
 export type LoadStatus = 'loading' | 'ready' | 'error'
 
-export interface ApiResource<T> {
+interface ApiResource<T> {
   data: T
   status: LoadStatus
   error: unknown
@@ -11,15 +11,7 @@ export interface ApiResource<T> {
   reload: () => void
 }
 
-export interface AdminResource<T> {
-  items: T[]
-  status: LoadStatus
-  error: unknown
-  message: string | null
-  reload: () => void
-}
-
-function useResource<T>(load: () => Promise<T>, fallback: T): ApiResource<T> {
+export function useApiResource<T>(load: () => Promise<T>, fallback: T): ApiResource<T> {
   const [data, setData] = useState<T>(fallback)
   const [status, setStatus] = useState<LoadStatus>('loading')
   const [error, setError] = useState<unknown>(null)
@@ -28,7 +20,7 @@ function useResource<T>(load: () => Promise<T>, fallback: T): ApiResource<T> {
   useEffect(() => {
     let active = true
     load()
-      .then(result => {
+      .then((result) => {
         if (!active) return
         setData(result)
         setError(null)
@@ -46,17 +38,8 @@ function useResource<T>(load: () => Promise<T>, fallback: T): ApiResource<T> {
 
   const reload = useCallback(() => {
     setStatus('loading')
-    setVersion(value => value + 1)
+    setVersion((value) => value + 1)
   }, [])
 
   return { data, status, error, message: error === null ? null : getErrorMessage(error), reload }
-}
-
-export function useApiResource<T>(load: () => Promise<T>, fallback: T): ApiResource<T> {
-  return useResource(load, fallback)
-}
-
-export function useAdminResource<T>(load: () => Promise<T[]>): AdminResource<T> {
-  const resource = useResource<T[]>(load, [])
-  return { items: resource.data, status: resource.status, error: resource.error, message: resource.message, reload: resource.reload }
 }
